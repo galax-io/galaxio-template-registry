@@ -22,23 +22,23 @@ registry_version_for() {
 semver_parts() {
   local version="$1"
   local major minor patch
-  IFS=. read -r major minor patch <<< "${version}"
+  IFS=. read -r major minor patch <<<"${version}"
   echo "${major:-0} ${minor:-0} ${patch:-0}"
 }
 
 is_patch_bump() {
   local old="$1" new="$2"
   local old_major old_minor old_patch new_major new_minor new_patch
-  read -r old_major old_minor old_patch <<< "$(semver_parts "${old}")"
-  read -r new_major new_minor new_patch <<< "$(semver_parts "${new}")"
+  read -r old_major old_minor old_patch <<<"$(semver_parts "${old}")"
+  read -r new_major new_minor new_patch <<<"$(semver_parts "${new}")"
   [[ "${new_major}" == "${old_major}" && "${new_minor}" == "${old_minor}" && "${new_patch}" -gt "${old_patch}" ]]
 }
 
 is_minor_bump() {
   local old="$1" new="$2"
   local old_major old_minor old_patch new_major new_minor new_patch
-  read -r old_major old_minor old_patch <<< "$(semver_parts "${old}")"
-  read -r new_major new_minor new_patch <<< "$(semver_parts "${new}")"
+  read -r old_major old_minor old_patch <<<"$(semver_parts "${old}")"
+  read -r new_major new_minor new_patch <<<"$(semver_parts "${new}")"
   [[ "${new_major}" == "${old_major}" && "${new_minor}" -gt "${old_minor}" ]]
 }
 
@@ -54,7 +54,7 @@ case "${change_subject}" in
 esac
 
 old_manifest="$(mktemp)"
-git show "${base}:${registry_file}" > "${old_manifest}"
+git show "${base}:${registry_file}" >"${old_manifest}"
 
 old_version="$(registry_version_for "${old_manifest}")"
 new_version="$(registry_version_for "${registry_file}")"
