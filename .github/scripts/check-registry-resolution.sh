@@ -40,7 +40,7 @@ if [[ "$pack_count" -eq 0 ]]; then
   exit 1
 fi
 
-for (( i=0; i<pack_count; i++ )); do
+for ((i = 0; i < pack_count; i++)); do
   pack_name=$(yq ".packs[$i].name" "$registry_file")
   pack_source=$(yq ".packs[$i].source" "$registry_file")
   checked=$((checked + 1))
@@ -62,7 +62,7 @@ for (( i=0; i<pack_count; i++ )); do
   fi
 
   # 1. Verify the repository exists
-  if ! curl_gh "https://api.github.com/repos/${repo}" > /dev/null 2>&1; then
+  if ! curl_gh "https://api.github.com/repos/${repo}" >/dev/null 2>&1; then
     echo "  FAIL: repository ${repo} not found or not accessible"
     failures=$((failures + 1))
     continue
@@ -116,9 +116,9 @@ for (( i=0; i<pack_count; i++ )); do
   #    the CLI will not be able to download the pack archive.
   if [[ -n "$pack_version" ]]; then
     tag="v${pack_version}"
-    if curl_gh "https://api.github.com/repos/${repo}/releases/tags/${tag}" > /dev/null 2>&1; then
+    if curl_gh "https://api.github.com/repos/${repo}/releases/tags/${tag}" >/dev/null 2>&1; then
       echo "  OK: release tag ${tag} exists"
-    elif curl_gh "https://api.github.com/repos/${repo}/git/ref/tags/${tag}" > /dev/null 2>&1; then
+    elif curl_gh "https://api.github.com/repos/${repo}/git/ref/tags/${tag}" >/dev/null 2>&1; then
       echo "  OK: git tag ${tag} exists (no GitHub release, but tag is resolvable)"
     else
       echo "  FAIL: version ${pack_version} declared but tag ${tag} not found — CLI cannot resolve this pack"

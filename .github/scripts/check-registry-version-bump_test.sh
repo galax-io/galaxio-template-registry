@@ -25,7 +25,7 @@ create_repo() {
   git -C "$repo_dir" config user.name "Test User"
   git -C "$repo_dir" config user.email "test@example.com"
 
-  base_registry > "${repo_dir}/galaxio-registry.yaml"
+  base_registry >"${repo_dir}/galaxio-registry.yaml"
 
   git -C "$repo_dir" add .
   git -C "$repo_dir" commit -m "feat: bootstrap registry" >/dev/null
@@ -78,7 +78,7 @@ test_non_registry_change_passes() {
   trap 'rm -rf "$repo_dir"' RETURN
   create_repo "$repo_dir"
 
-  printf '# docs\n' > "${repo_dir}/README.md"
+  printf '# docs\n' >"${repo_dir}/README.md"
   git -C "$repo_dir" add README.md
   git -C "$repo_dir" commit -m "docs: update readme" >/dev/null
 
@@ -93,7 +93,7 @@ test_registry_change_without_bump_fails() {
   trap 'rm -rf "$repo_dir"' RETURN
   create_repo "$repo_dir"
 
-  cat > "${repo_dir}/galaxio-registry.yaml" <<'EOF'
+  cat >"${repo_dir}/galaxio-registry.yaml" <<'EOF'
 apiVersion: galaxio.io/v1
 kind: TemplateRegistry
 version: 1.0.0
@@ -121,7 +121,7 @@ test_feat_change_requires_minor_bump() {
   trap 'rm -rf "$repo_dir"' RETURN
   create_repo "$repo_dir"
 
-  cat > "${repo_dir}/galaxio-registry.yaml" <<'EOF'
+  cat >"${repo_dir}/galaxio-registry.yaml" <<'EOF'
 apiVersion: galaxio.io/v1
 kind: TemplateRegistry
 version: 1.1.0
@@ -148,7 +148,7 @@ test_feat_change_with_patch_bump_fails() {
   trap 'rm -rf "$repo_dir"' RETURN
   create_repo "$repo_dir"
 
-  cat > "${repo_dir}/galaxio-registry.yaml" <<'EOF'
+  cat >"${repo_dir}/galaxio-registry.yaml" <<'EOF'
 apiVersion: galaxio.io/v1
 kind: TemplateRegistry
 version: 1.0.1
@@ -176,7 +176,7 @@ test_fix_change_requires_patch_bump() {
   trap 'rm -rf "$repo_dir"' RETURN
   create_repo "$repo_dir"
 
-  cat > "${repo_dir}/galaxio-registry.yaml" <<'EOF'
+  cat >"${repo_dir}/galaxio-registry.yaml" <<'EOF'
 apiVersion: galaxio.io/v1
 kind: TemplateRegistry
 version: 1.0.1
@@ -200,7 +200,7 @@ test_fix_change_with_minor_bump_fails() {
   trap 'rm -rf "$repo_dir"' RETURN
   create_repo "$repo_dir"
 
-  cat > "${repo_dir}/galaxio-registry.yaml" <<'EOF'
+  cat >"${repo_dir}/galaxio-registry.yaml" <<'EOF'
 apiVersion: galaxio.io/v1
 kind: TemplateRegistry
 version: 1.1.0
@@ -225,7 +225,7 @@ test_missing_version_field_fails() {
   trap 'rm -rf "$repo_dir"' RETURN
   create_repo "$repo_dir"
 
-  cat > "${repo_dir}/galaxio-registry.yaml" <<'EOF'
+  cat >"${repo_dir}/galaxio-registry.yaml" <<'EOF'
 apiVersion: galaxio.io/v1
 kind: TemplateRegistry
 packs:
