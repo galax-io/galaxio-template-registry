@@ -19,6 +19,7 @@ YAML manifest (`galaxio-registry.yaml`), bash scripts under `.github/scripts/` c
 ## Commands
 
 ```bash
+# format  scripts/install-hooks.sh once per clone (brew install lefthook shfmt); the hook runs lefthook.yml, CI checks the same
 # lint    shellcheck .github/scripts/*.sh
 # test    bash .github/scripts/check-registry-version-bump_test.sh
 # check   bash .github/scripts/check-registry-version-bump.sh      # needs the base ref, as in CI

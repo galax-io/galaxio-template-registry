@@ -27,11 +27,7 @@ jobs:
       - name: Install shfmt (pinned)
         run: go install mvdan.cc/sh/v3/cmd/shfmt@v3.14.1
 
-      - name: Check every tracked file is formatted
+      - name: Check shell formatting
         run: |
-          gopath="$(go env GOPATH)"
-          export PATH="$gopath/bin:$PATH"
-          bash .githooks/format-check --all
-
-      - name: Test the pre-commit hook
-        run: bash .githooks/pre-commit_test.sh
+          git ls-files -z '*.sh' ':!.specify' ':!.claude/skills' ':!.agents/skills' |
+            xargs -0r "$(go env GOPATH)/bin/shfmt" -i 2 -ci -d
