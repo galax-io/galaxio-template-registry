@@ -9,7 +9,7 @@ Unlike a library or CLI binary whose users install a specific tagged release, `g
 Because `main` is live, the repository still needs two distinct mechanisms:
 
 1. **Per-change manifest versioning**: Every pull request that modifies `galaxio-registry.yaml` must update the manifest's `version` field. This gives consumers and operators a monotonic version number inside the file itself to distinguish registry states on `main`.
-2. **Immutable repository releases**: Tagged GitHub Releases (`vX.Y.Z`) update `CHANGELOG.md` from Conventional Commits and record snapshot milestones of the registry. Once published, a tag is never moved, deleted, or reused, preserving an auditable history of registry states.
+2. **Immutable repository releases**: When maintainers cut a release through the release workflow, the workflow updates `version` in `galaxio-registry.yaml` and `CHANGELOG.md` from Conventional Commits on `main`, tags `vX.Y.Z`, and publishes the GitHub Release as a snapshot milestone of the registry. Once published, a tag is never moved, deleted, or reused, preserving an auditable history of registry states.
 
 ## Why PRs couple commit prefixes to bump levels
 
