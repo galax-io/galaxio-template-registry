@@ -4,19 +4,19 @@ Documentation for `galaxio-template-registry`, the default template registry ind
 
 ## Learning by doing: Tutorials
 
-Start here if you are new to contributing to the registry and want a guided, local walkthrough of editing `galaxio-registry.yaml` and running repository checks.
+Start here for guided, hands-on lessons on working with `galaxio-template-registry`.
 
 - [Tutorials overview](tutorials/README.md)
 
 ## Solving specific tasks: How-to guides
 
-Goal-oriented steps for working with registries, pack versions, pull requests, and official registry releases.
+Goal-oriented steps for working with registries, pack versions, and pack entries.
 
 - [How-to guides overview](how-to/README.md)
 
 ## Technical specifications: Reference
 
-Exact manifest schemas, registered packs, `galaxio template` CLI commands, CI workflows, scripts, and release automation details.
+Exact manifest schemas, registered packs, and `galaxio template` CLI commands.
 
 - [Reference overview](reference/README.md)
 
@@ -25,3 +25,7 @@ Exact manifest schemas, registered packs, `galaxio template` CLI commands, CI wo
 Background on why the registry only stores pointers, how the three-level resolution chain works, and why PR version bumps and releases follow their current rules.
 
 - [Explanation overview](explanation/README.md)
+
+---
+
+Contributing a pull request? See [CONTRIBUTING.md](../CONTRIBUTING.md) for repository checks and CI workflows.

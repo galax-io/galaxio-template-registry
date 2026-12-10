@@ -4,9 +4,9 @@ Catalog of template packs declared in [`galaxio-registry.yaml`](../../galaxio-re
 
 ## Registered packs
 
-| Name | Source | Description | Declared in `catalog-info.yaml` |
-| --- | --- | --- | --- |
-| `gatling` | `github:galax-io/templates-gatling` | Gatling performance testing templates | `component:default/templates-gatling` |
+| Name | Source | Description |
+| --- | --- | --- |
+| `gatling` | `github:galax-io/templates-gatling` | Gatling performance testing templates |
 
 ## `gatling`
 

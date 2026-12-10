@@ -14,7 +14,11 @@ The registry points `galaxio-cli` to public template pack repositories via [`gal
 
 Full documentation lives under [`docs/`](docs/README.md), organized into four sections:
 
-- **[Tutorials](docs/tutorials/README.md)**: Guided local walkthrough for adding a pack entry and running repository checks.
-- **[How-to guides](docs/how-to/README.md)**: Task-focused instructions for overriding the default registry, pinning or updating pack versions, managing pack entries, and cutting registry releases.
-- **[Reference](docs/reference/README.md)**: Specifications for `galaxio-registry.yaml`, `galaxio-pack.yaml`, `catalog-info.yaml`, registered packs, `galaxio template` CLI commands, and CI/release scripts.
+- **[Tutorials](docs/tutorials/README.md)**: Guided walkthroughs for learning how `galaxio-template-registry` works.
+- **[How-to guides](docs/how-to/README.md)**: Task-focused instructions for overriding the default registry, pinning or updating pack versions, and managing pack entries.
+- **[Reference](docs/reference/README.md)**: Specifications for `galaxio-registry.yaml`, `galaxio-pack.yaml`, registered packs, and `galaxio template` CLI commands.
 - **[Explanation](docs/explanation/README.md)**: Design rationale for the pointer-only architecture, three-level resolution chain, and trunk-live versioning model.
+
+## Contributing
+
+See [`CONTRIBUTING.md`](CONTRIBUTING.md) for contributor guidelines, local validation checks, and CI workflows.
