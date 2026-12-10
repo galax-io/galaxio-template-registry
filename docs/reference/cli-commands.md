@@ -1,6 +1,6 @@
 # CLI Commands and Resolution Reference
 
-Reference for `galaxio template` commands and configuration paths implemented in `galaxio-cli` (`cmd/galaxio/template.go`, `cmd/galaxio/config.go`, `internal/templatecatalog/catalog.go`).
+Reference for `galaxio template` commands and configuration paths implemented in `galaxio-cli`.
 
 ## Registry resolution precedence
 
@@ -45,7 +45,7 @@ Finds a template in a registry and renders its files into a destination director
   - `--values <file>`: YAML file of key/value template inputs.
   - `--set Key=Value`: Repeatable flag overriding a single template input (takes precedence over `--values`).
   - `-o`, `--output <format>`: Output format, `text` or `json` (default: `text`).
-- **Behavior**: Resolves `<template>` via `ListTemplates`. If `path` is empty (placeholder), outputs `Template <name> is coming soon` (`status: coming_soon` in JSON) without downloading files. Otherwise, for `github:` pack sources, appends `#v<packVersion>` (stripping any leading `v` from `packVersion`) to construct the archive reference, downloads the ZIP archive from `https://codeload.github.com/<owner>/<repo>/zip/refs/tags/v<packVersion>` (or uses the local cache if `.ready` exists), loads `galaxio-template.yaml`, and renders `files`.
+- **Behavior**: Resolves `<template>` from the active registry. If `path` is empty (placeholder), outputs `Template <name> is coming soon` (`status: coming_soon` in JSON) without downloading files. Otherwise, for `github:` pack sources, appends `#v<packVersion>` (stripping any leading `v` from `packVersion`) to construct the archive reference, downloads the ZIP archive from `https://codeload.github.com/<owner>/<repo>/zip/refs/tags/v<packVersion>` (or uses the local cache if the archive is already cached), loads `galaxio-template.yaml`, and renders the template files.
 - **Errors**: Usage error if `<template>` is missing or not found (`template not found`), `--set` lacks `Key=Value` format, or `--values` file cannot be read/decoded; runtime error if archive download, validation, or rendering fails.
 
 ### `galaxio template validate`

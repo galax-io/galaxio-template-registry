@@ -1,6 +1,6 @@
 # How-to Guides
 
-Task-oriented instructions for configuring `galaxio-cli` against custom registries, managing pack versions, updating `galaxio-registry.yaml`, and cutting releases.
+Task-oriented instructions for configuring `galaxio-cli` against custom registries, managing pack versions, and updating `galaxio-registry.yaml`.
 
 ## Using registries and pack versions
 
@@ -9,13 +9,12 @@ Instructions for CLI users and pack maintainers working with registry overrides,
 - [How to test or switch to a custom template registry](override-registry.md) — use `local:` directories, one-off `--registry` overrides, or persistent `galaxio template configure` settings.
 - [How to pin, inspect, and update pack versions](manage-pack-versions.md) — inspect live versions, pin `galaxio-pack.yaml` to a release tag, and clear the CLI cache.
 
-## Maintaining `galaxio-template-registry`
+## Adding or updating registry packs
 
-Instructions for contributors and maintainers changing the registry manifest or publishing a release.
+Instructions for pack authors and contributors changing `galaxio-registry.yaml`.
 
-- [How to add or update a pack in the registry](manage-packs.md) — validate a pack source, bump `galaxio-registry.yaml`, update `catalog-info.yaml` and `README.md`, and run pre-PR checks.
-- [How to release a new version of the registry](release-registry.md) — trigger the manual release workflow and verify the generated changelog and GitHub Release.
+- [How to add or update a pack in the registry](manage-packs.md) — validate a pack source, update `galaxio-registry.yaml`, and test locally with `galaxio-cli`.
 
 ---
 
-Need exact flag signatures or script parameters? See the [Reference](../reference/README.md).
+Need exact flag signatures? See the [Reference](../reference/README.md). Contributing a PR to this repository? See [CONTRIBUTING.md](../../CONTRIBUTING.md).

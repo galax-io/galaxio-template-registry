@@ -2,11 +2,12 @@
 
 Guided lessons for learning how `galaxio-template-registry` works through hands-on practice in a safe local environment.
 
-## Contributing locally
+## Getting started
 
-Walk through creating a feature branch, modifying `galaxio-registry.yaml`, and observing the repository's local validation checks fail and pass.
+End-user tutorials for `galaxio-template-registry` will be added here. In the meantime:
 
-- [Register a pack and verify registry checks locally](add-pack-locally.md) — step-by-step practice run of the version-bump check, unit suite, and Spec Kit verification.
+- To test a local or custom registry with `galaxio-cli`, see [How to test or switch to a custom template registry](../how-to/override-registry.md).
+- To submit a pull request or run repository validation checks, see [CONTRIBUTING.md](../../CONTRIBUTING.md).
 
 ---
 

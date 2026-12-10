@@ -8,28 +8,26 @@ At first glance, storing every template directory directly inside `galaxio-templ
 
 Templates belong to independent ecosystems—such as Gatling performance testing suites in `galax-io/templates-gatling`—that evolve on their own release cadence, carry their own build tools and tests, and accept contributions from pack maintainers. Copying template files or even duplicating `galaxio-pack.yaml` metadata into `galaxio-template-registry` would create a second source of truth that drifts whenever a pack repository ships a fix or adds a template. Keeping `galaxio-registry.yaml` as a pure index means each pack repository remains the sole owner of its templates and versions, while the registry provides a stable, single-file entry point for `galaxio-cli`.
 
-The trade-off is that registry correctness depends on external repositories remaining reachable and valid. A pack repository that deletes a tag or breaks its `galaxio-pack.yaml` silently breaks CLI users even if `galaxio-template-registry` itself has not changed. The `integration resolution check` job in CI exists specifically to close that gap by exercising both GitHub metadata checks and `galaxio template list` against the live pack repositories.
+The trade-off is that registry correctness depends on external repositories remaining reachable and valid. A pack repository that deletes a tag or breaks its `galaxio-pack.yaml` breaks template resolution for CLI users even if `galaxio-template-registry` itself has not changed. Automated verification against the live pack repositories—and local checks with `galaxio template validate`—keep the index aligned with upstream packs.
 
 ## System context
 
-The diagram below shows how `galaxio-template-registry` sits between maintainers, CLI users, `galaxio-cli`, pack repositories, and GitHub Actions.
+The diagram below shows how `galaxio-template-registry` sits between maintainers, CLI users, `galaxio-cli`, and pack repositories.
 
 ```mermaid
 C4Context
   title System Context — galaxio-template-registry
   Person(user, "CLI User", "Discovers and initializes project templates via galaxio-cli")
-  Person(maintainer, "Registry Maintainer", "Registers packs and triggers registry releases")
-  System(registry, "galaxio-template-registry", "Default template pack index (galaxio-registry.yaml) and CI/release automation")
+  Person(maintainer, "Registry Maintainer", "Registers packs and publishes registry releases")
+  System(registry, "galaxio-template-registry", "Default template pack index (galaxio-registry.yaml)")
   System_Ext(cli, "galaxio-cli", "Resolves registries, validates packs, and renders templates")
   System_Ext(packrepo, "Pack Repository", "Hosts galaxio-pack.yaml, template skeletons, and vX.Y.Z release tags (e.g., templates-gatling)")
-  System_Ext(ci, "GitHub Actions", "Runs lint, version-bump, live resolution, formatting, and release workflows")
 
   Rel(user, cli, "Runs template commands")
   Rel(cli, registry, "Reads galaxio-registry.yaml from main", "HTTPS")
   Rel(cli, packrepo, "Reads galaxio-pack.yaml from main and downloads tag archives", "HTTPS")
-  Rel(maintainer, registry, "Updates pack entries and runs release workflow")
-  Rel(ci, registry, "Validates manifests and publishes releases")
-  Rel(ci, packrepo, "Verifies galaxio-pack.yaml and release tags", "HTTPS")
+  Rel(maintainer, registry, "Updates pack entries and publishes releases")
+  Rel(registry, packrepo, "Verifies galaxio-pack.yaml and release tags", "HTTPS")
 ```
 
 ## Why discovery reads `main` while rendering downloads tags
@@ -54,4 +52,4 @@ This design also explains why the registry supports `local:` overrides in `galax
 ## Related guides
 
 - [How to pin, inspect, and update pack versions](../how-to/manage-pack-versions.md) — managing pack versions in practice.
-- [About versioning and releases](versioning-and-releases.md) — why the registry itself carries a version and uses a single release workflow without `release/*` branches.
+- [About versioning and releases](versioning-and-releases.md) — why the registry itself carries a version and publishes tagged releases from `main` without separate release branches.
