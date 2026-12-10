@@ -5,7 +5,6 @@ Add a new pack entry or modify an existing one in `galaxio-registry.yaml` while 
 ## Prerequisites
 
 - The pack repository is accessible on GitHub and contains a valid `galaxio-pack.yaml` on its target branch (default `main`), with a declared `version` and matching `v<version>` tag.
-- A backlog feature issue exists in `galax-io/galaxio-sdlc-backlog` for the change.
 
 ## 1. Validate the pack source before editing
 
@@ -60,15 +59,13 @@ If you also edited any `.sh` files, install hooks once (`bash scripts/install-ho
 
 ## 5. Commit and open the pull request
 
-Use a Conventional Commit subject whose prefix (`feat` or `fix`) matches your `version` bump in `galaxio-registry.yaml`, and include the backlog linkage lines in the commit/PR body:
+Use a Conventional Commit subject whose prefix (`feat` or `fix`) matches your `version` bump in `galaxio-registry.yaml`:
 
 ```text
 feat(<pack>): add <pack> pack
-
-Refs: BCKLG-<N>
 ```
 
-In the PR description, include `Part of galax-io/galaxio-sdlc-backlog#<N>` and `Refs: BCKLG-<N>`, then wait for the `lint`, `versioning`, `integration resolution check`, `format`, and `speckit` checks to pass.
+Open the pull request and wait for the `lint`, `versioning`, `integration resolution check`, `format`, and `speckit` checks to pass.
 
 ## See also
 
