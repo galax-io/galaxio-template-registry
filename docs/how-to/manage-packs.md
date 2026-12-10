@@ -25,9 +25,12 @@ Edit `galaxio-registry.yaml` on a branch created from `main`:
   - Adding a pack or feature (`feat:` / `feat(...):` commit): increment the **minor** version (for example, `1.0.3` -> `1.1.0`).
   - Fixing an existing entry (`fix:` / `fix(...):` commit): increment the **patch** version (for example, `1.0.3` -> `1.0.4`).
 
-## 3. Update `README.md` (when adding or removing a pack)
+## 3. Update `README.md` and `catalog-info.yaml` (when adding or removing a pack)
 
-When adding or removing a pack in `galaxio-template-registry`, update the `Packs` table in [`README.md`](../../README.md) to match `galaxio-registry.yaml`.
+When adding or removing a pack in `galaxio-template-registry`, update both of the following in the same change as `galaxio-registry.yaml`:
+
+- The `Packs` table in [`README.md`](../../README.md) to match `galaxio-registry.yaml`.
+- `metadata.annotations["galaxio.io/uses.<repo>"]` and `spec.dependsOn` (`component:default/<repo>`) in [`catalog-info.yaml`](../../catalog-info.yaml) (see [`CONTRIBUTING.md`](../../CONTRIBUTING.md)).
 
 ## 4. Test locally with `galaxio-cli`
 

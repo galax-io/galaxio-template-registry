@@ -4,9 +4,11 @@ Guided lessons for learning how `galaxio-template-registry` works through hands-
 
 ## Getting started
 
-End-user tutorials for `galaxio-template-registry` will be added here. In the meantime:
+- [Tutorial: Use a local registry with `galaxio-cli`](use-local-registry.md) — create a minimal `galaxio-registry.yaml`, list templates with `galaxio template list --registry local:...`, and scaffold a project with `galaxio template init`.
 
-- To test a local or custom registry with `galaxio-cli`, see [How to test or switch to a custom template registry](../how-to/override-registry.md).
+## Related resources
+
+- To switch registries persistently or clear cached archives, see [How to test or switch to a custom template registry](../how-to/override-registry.md).
 - To submit a pull request or run repository validation checks, see [CONTRIBUTING.md](../../CONTRIBUTING.md).
 
 ---

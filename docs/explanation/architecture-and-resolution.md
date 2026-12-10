@@ -27,7 +27,7 @@ C4Context
   Rel(cli, registry, "Reads galaxio-registry.yaml from main", "HTTPS")
   Rel(cli, packrepo, "Reads galaxio-pack.yaml from main and downloads tag archives", "HTTPS")
   Rel(maintainer, registry, "Updates pack entries and publishes releases")
-  Rel(registry, packrepo, "Verifies galaxio-pack.yaml and release tags", "HTTPS")
+  Rel(registry, packrepo, "References pack repository", "github:owner/repo")
 ```
 
 ## Why discovery reads `main` while rendering downloads tags

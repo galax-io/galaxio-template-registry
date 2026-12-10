@@ -40,7 +40,7 @@ If `yq`, `curl`, and optionally `galaxio` are installed, run the live pack resol
 bash .github/scripts/check-registry-resolution.sh
 ```
 
-If you edit any `*.sh` scripts, enable the repository Git hooks once (`bash scripts/install-hooks.sh` with `lefthook` and `shfmt`) or run `shellcheck .github/scripts/*.sh` and `shfmt -i 2 -ci -d`. Do not edit files under `.specify/` (except `.specify/memory/`), `.claude/skills/speckit-*`, or `.agents/skills/speckit-*` directly.
+If you edit any `*.sh` scripts, enable the repository Git hooks once (`bash scripts/install-hooks.sh` with `lefthook` and `shfmt`) and run `shellcheck .github/scripts/*.sh` and `shfmt -i 2 -ci -d` (the pre-commit hook runs `shfmt -w` only; `shellcheck` runs in CI). Do not edit files under `.specify/` (except `.specify/memory/`), `.claude/skills/speckit-*`, or `.agents/skills/speckit-*` directly.
 
 ## CI checks and releases
 
