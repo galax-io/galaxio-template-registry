@@ -1,42 +1,4 @@
-<!--
-Sync Impact Report
-- Version change: 1.0.0 -> 1.1.0
-- Bump rationale: MINOR, added Principle VIII (Test-Driven Development and
-  Documentation-Only Comments (NON-NEGOTIABLE)) and verified TDD stack profile
-  (.specify/memory/tdd-profile.md).
-- Sections modified: Core Principles (added VIII).
-- Templates checked: .specify/templates/plan-template.md, .specify/templates/spec-template.md,
-  .specify/templates/tasks-template.md (no change needed; kit files are owned by
-  spec-kit-galaxio-bootstrap).
-- Follow-up TODOs: none.
-
-Earlier report:
-- Version change: (template) -> 1.0.0
-- Bump rationale: MAJOR, the first ratified constitution of galaxio-template-registry.
-- Sections: Precedence; Core Principles (I. Pointers, not templates; II. The manifest
-  is a public contract of galaxio-cli; III. Every listed pack resolves; IV. The
-  manifest carries its own version; V. Releases come only from the release workflow;
-  VI. The shared kit and process are not edited here; VII. Least privilege, no secrets);
-  Public Contracts and Dependencies; Development Workflow and Quality Gates; Governance.
-- Templates checked: .specify/templates/plan-template.md (Constitution Check reads the
-  principles below as gates; no change needed), .specify/templates/spec-template.md,
-  .specify/templates/tasks-template.md (no change needed; the kit is not edited here).
-- Follow-up TODOs: none.
--->
-
 # galaxio-template-registry Constitution
-
-## Precedence
-
-When rules disagree, the higher level wins:
-
-1. The maintainer's direct instruction.
-2. The ecosystem constitution (`galax-io/galaxio-sdlc-backlog`, `.specify/memory/constitution.md`).
-3. This constitution.
-4. This repository's `AGENTS.md`.
-
-This constitution MAY tighten the ecosystem principles and add its own; it MUST NOT
-contradict them. A spec or plan that touches this repository is checked against both.
 
 ## Core Principles
 
@@ -69,7 +31,7 @@ of truth that drifts from the pack repositories the CLI actually downloads from.
   between a merge and the users.
 
 Rationale: every merge to `main` reaches every CLI user that has not overridden
-`--registry`. Compatibility is deliberate (ecosystem principle).
+`--registry`. Compatibility is deliberate.
 
 ### III. Every listed pack resolves
 
@@ -105,7 +67,7 @@ to the nature of the change.
 - Tags and `CHANGELOG.md` releases MUST NOT be made by hand; `release/*` branches MUST NOT
   be created.
 - A release tag MUST NOT be deleted and a version number MUST NOT be reused (`AGENTS.md`,
-  "Release Process").
+  "Release").
 - Commit subjects MUST follow Conventional Commits: `cliff.toml` builds the release notes
   from them and the version-bump check reads the `feat`/`fix` prefix.
 
@@ -121,86 +83,69 @@ step; moving or reusing a tag breaks anyone who resolved against it.
   repository's own.
 - The `specify` CLI's `extension`, `preset` and `integration` commands MUST NOT be run
   here.
-- The linkage gate (`scripts/check-linkage.sh`, `.claude/hooks/linkage-guard.sh`,
-  `.githooks/pre-push`, `.github/workflows/linkage.yml`) MUST NOT be weakened locally.
 
 Rationale: the kit and the process are shared by every repository of the organization;
 a local edit forks them silently.
 
 ### VII. Least privilege, no secrets
 
-- Workflows MUST keep their declared permissions: `ci` and `speckit` read-only,
-  `linkage` read-only plus issues and pull requests read, and only `release` with
-  `contents: write`.
-- `BACKLOG_READ_TOKEN` MUST be used only by the `linkage` workflow, which checks out with
-  `persist-credentials: false` and runs no third-party build code.
+- Workflows MUST keep their declared permissions: `ci` and `speckit` read-only, and only
+  `release` with `contents: write`.
 - Tokens, keys and credentials MUST NOT be committed; the resolution check takes
   `GITHUB_TOKEN` from the environment only.
 
-Rationale: the release job can push to `main` and tags, and the backlog is private; any
-widening of either is a security change.
+Rationale: the release job can push to `main` and tags; any widening of it is a security
+change.
 
 ### VIII. Test-Driven Development and Documentation-Only Comments (NON-NEGOTIABLE)
 
-Every behavior change is driven by a test that failed first, and code comments serve
-documentation only.
-
-- A test exists and has been observed failing, for the right reason, before the code that
-  makes it pass. The failure output is recorded in `specs/<feature>/tdd/cycle-log.md`.
-- Test tasks are not optional. `tasks.md` places each behavior's test task before its
+- Every behavior change is driven by a test that failed first, run via the verified commands in
+  `.specify/memory/tdd-profile.md`: a test exists and has been observed failing, for the right
+  reason, before the code that makes it pass; failure output is recorded in
+  `specs/<feature>/tdd/cycle-log.md`.
+- Test tasks are not optional: `tasks.md` places each behavior's test task before its
   implementation task, and the implementation task is not started until the test is red.
 - Tests are never weakened, skipped, deleted, or filtered out to reach green. When a test
   and the code disagree, `spec.md` decides which is wrong.
-- Every acceptance criterion in `spec.md` has at least one acceptance test that exercises
-  the real entry point.
-- Refactoring happens only on a green suite, and never changes a test in the same commit
-  as a behavior change.
+- Every acceptance criterion in `spec.md` has at least one acceptance test that exercises the
+  real entry point.
+- Refactoring happens only on a green suite while keeping behavior tests intact.
 - Test strength is verified, not assumed: mutation testing on the changed files where a
   mutation tool exists, and a deliberate-mutant spot check where it does not.
-- **Documentation-only comments:** comments in code are strictly for documentation (public
-  API docs, docstrings, contract docs); never write comments to explain hacks, workarounds,
-  or unclear code — fix the code or design instead.
+- Refactoring never changes a test in the same commit as a behavior change.
+- A change to a script under `.github/scripts/` that has a `_test.sh` suite MUST come with a
+  case in that suite that fails before and passes after.
+- Comments MUST be used strictly for documentation (public API docs, docstrings, generated or
+  contract documentation), and say why, not what. They MUST NEVER explain hacks, workarounds,
+  or unclear code — fix the underlying code or design instead.
 
 Rationale: keeping tests ahead of behavior and comments strictly for contracts prevents
 unverified script changes and workarounds that hide broken design.
 
-## Public Contracts and Dependencies
+### IX. Declared Consumers and Dependencies
 
-- Consumer: `galaxio-cli` (default registry; `README.md`, "How resolution works").
-  The contract is Principle II plus the resolution chain registry -> `galaxio-pack.yaml`
-  -> release tag `v<version>` in the pack repository.
-- Dependencies, declared in `catalog-info.yaml` `spec.dependsOn` with
-  `galaxio.io/uses.*` annotations: `templates-gatling` (the `gatling` pack) and
-  `spec-kit-galaxio-bootstrap` (process and kit via `copier update`).
+- The consumer is `galaxio-cli`, which reads this repository as its default registry
+  (`README.md`, "How resolution works"). The contract is Principle II plus the resolution chain
+  registry -> `galaxio-pack.yaml` -> release tag `v<version>` in the pack repository.
+- Dependencies are declared in `catalog-info.yaml` `spec.dependsOn` with `galaxio.io/uses.*`
+  annotations: `templates-gatling` (the `gatling` pack) and `spec-kit-galaxio-bootstrap`
+  (the Spec Kit kit, by `copier update`).
 - Adding or removing a pack MUST update `catalog-info.yaml` (`dependsOn` and the
   `galaxio.io/uses.<repo>` annotation) and the "Packs" table of `README.md` in the same
   change.
 
-## Development Workflow and Quality Gates
-
-- Work enters through the backlog: every pull request is in a milestone of this
-  repository and links a feature with `Part of galax-io/galaxio-sdlc-backlog#N`
-  (`linkage` workflow).
-- Gates on a pull request: `ci` (`lint`: shellcheck on `.github/scripts/*.sh`,
-  actionlint, YAML syntax of every `*.yaml`/`*.yml`; `versioning`; `integration
-  resolution check`), `linkage`, `speckit`. A failing gate is fixed, not skipped.
-- A change to a script under `.github/scripts/` that has a `_test.sh` suite MUST come
-  with a case in that suite that fails before and passes after.
-- Merge is the maintainer's decision; history on pull request branches is rebased, never
-  merged, and `main` is never force-pushed.
+Rationale: who reads the manifest and what it points to decide what a change can break; an
+undeclared relation is one nobody checks.
 
 ## Governance
 
-- This constitution is amended only by a pull request to this repository, approved
-  explicitly by the maintainer, that updates the Sync Impact Report at the top of this
-  file.
-- Versioning of this document: MAJOR for removing or redefining a principle, MINOR for
-  adding a principle or section or materially widening one, PATCH for wording that does
-  not change meaning.
-- An exception to a principle MUST be recorded in the plan's Complexity Tracking with an
-  owner and a removal date; an exception without both is a violation.
-- Specs and plans that touch this repository MUST pass the Constitution Check of
-  `.specify/templates/plan-template.md` against these principles; reviewers answer each
-  principle with yes or no.
+- This constitution supersedes every other practice document in the repository; `AGENTS.md`
+  MUST agree with it, and where the two conflict this document wins.
+- It is changed by a pull request that the maintainer merges.
+- Versioning: MAJOR — a principle is removed or redefined incompatibly; MINOR — a principle is
+  added or materially expanded; PATCH — wording with no change of meaning.
+- A plan's Constitution Check names only the principles the change touches. An exception to a
+  principle MUST be recorded in the plan's Complexity Tracking with an owner and a removal
+  date; an exception without both is a violation.
 
-**Version**: 1.1.0 | **Ratified**: 2026-10-20 | **Last Amended**: 2026-12-06
+**Version**: 2.0.0 | **Ratified**: 2026-10-20 | **Last Amended**: 2026-12-13

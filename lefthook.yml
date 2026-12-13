@@ -11,3 +11,6 @@ pre-commit:
       glob: "*.sh"
       run: shfmt -i 2 -ci -w {staged_files}
       stage_fixed: true
+    - name: shellcheck
+      glob: ".github/scripts/*.sh"
+      run: shellcheck {staged_files}
