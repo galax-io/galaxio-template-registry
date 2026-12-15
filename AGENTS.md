@@ -8,7 +8,7 @@ Maintainer of the default template registry for `galaxio-cli`: a versioned manif
 
 ## Stack
 
-YAML manifest (`galaxio-registry.yaml`), bash scripts under `.github/scripts/` checked with shellcheck and actionlint, GitHub Actions (`ci`, `release`); changelog by git-cliff (`cliff.toml`). No build, no runtime.
+YAML manifest (`galaxio-registry.yaml`), bash scripts under `.github/scripts/` checked with shellcheck and actionlint, GitHub Actions (`ci`, `release`); release notes by git-cliff (`cliff.toml`). No build, no runtime.
 
 ## Commands
 
@@ -48,6 +48,10 @@ The test rules are the constitution's Principle VIII; this is how each layer run
 
 ## Release
 
-The maintainer releases with the manual `release` workflow (`workflow_dispatch`, input `version`, for example `1.1.0`). It validates the version, checks the tag does not exist, bumps `version` in `galaxio-registry.yaml`, updates `CHANGELOG.md` with git-cliff, creates and pushes the tag `v<version>` and creates the GitHub Release.
+The maintainer releases from `galax-io/galaxio-sdlc-backlog` (BCKLG-1297): `scripts/release.sh galaxio-template-registry [vX.Y.Z]` checks that CI is green on `main`
+and pushes the tag `vX.Y.Z`. The tag starts `release.yml`: it refuses a tag that is not on `main` or a `release/X.Y.0` branch or that
+is not the `version` of `galaxio-registry.yaml`, and makes the GitHub Release with git-cliff's notes. The version is moved in a pull
+request first, which CI checks; the workflow no longer bumps it, writes `CHANGELOG.md` or pushes to `main`. A publication that did not
+finish is started again by hand: `release.yml` with the existing tag.
 
-Do not tag or bump by hand, and do not create `release/*` branches: the registry is consumed from `main` by `galaxio-cli`. Never delete a release tag and never reuse a version number: packs and the CLI resolve against them.
+Do not tag by hand, and do not create `release/*` branches by hand (`release.sh` cuts them): the registry is consumed from `main` by `galaxio-cli`. Never delete a release tag and never reuse a version number: packs and the CLI resolve against them.

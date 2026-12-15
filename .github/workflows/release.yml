@@ -1,102 +1,123 @@
 name: release
 
+# Publishes a version (BCKLG-1297): its GitHub Release, with git-cliff's notes. A pushed vX.Y.Z tag starts it; the tag
+# is pushed by `scripts/release.sh` of galaxio-sdlc-backlog under the maintainer's account, and nothing here makes a
+# tag. The maintainer starts it by hand for a tag whose publication did not finish: a second run edits the release the
+# first made. The workflow is that of the tagged commit, which `release.sh` took from `main` or `release/X.Y.0`; the
+# checks the release needs are those of CI, which `release.sh` requires green on the commit it tags.
 on:
+  push:
+    tags: ['v[0-9]*.[0-9]*.[0-9]*']
   workflow_dispatch:
     inputs:
-      version:
-        description: "Version to release, for example 1.1.0"
-        required: true
+      tag:
+        description: "Existing vX.Y.Z tag to publish"
         type: string
+        required: true
 
+# One publication per tag: a tag that waits is not replaced by a newer one (GitHub keeps one pending run per group), and
+# `latest` is chosen from the tags that exist, not from the order of the runs.
 concurrency:
-  group: release-publish
+  group: release-${{ inputs.tag || github.ref_name }}
   cancel-in-progress: false
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   release:
     name: release
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: write
     steps:
-      - name: Validate version format
+      # Checked before any ref of it is fetched: a dispatch input may hold anything.
+      - name: Validate the tag name
         env:
-          VERSION: ${{ inputs.version }}
+          TAG: ${{ inputs.tag || github.ref_name }}
         run: |
-          if ! [[ "${VERSION}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "Version must be in semver format X.Y.Z, got: ${VERSION}" >&2
-            exit 1
-          fi
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] \
+            || { echo "::error::the tag is not shaped like vX.Y.Z"; exit 1; }
 
-      - name: Checkout main
+      - name: Checkout the tag
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: main
+          ref: refs/tags/${{ inputs.tag || github.ref_name }}
           fetch-depth: 0
+          persist-credentials: false
 
-      - name: Check tag does not already exist
+      # The version of the registry is moved by a pull request (CI checks it), so the tag must be that version.
+      - name: Check the version of the registry
         env:
-          VERSION: ${{ inputs.version }}
+          TAG: ${{ inputs.tag || github.ref_name }}
         run: |
-          if git rev-parse "v${VERSION}" >/dev/null 2>&1; then
-            echo "Tag v${VERSION} already exists." >&2
+          set -euo pipefail
+          version="$(awk '$1 == "version:" { print $2; exit }' galaxio-registry.yaml)"
+          [[ "v${version}" == "$TAG" ]] \
+            || { echo "::error::$TAG is not the version of galaxio-registry.yaml (${version}): bump it in a pull request first"; exit 1; }
+
+      - name: Validate the tag placement and choose the latest release
+        id: place
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          set -euo pipefail
+          version="${TAG#v}"
+          sha="$(git rev-parse "refs/tags/$TAG^{commit}")"
+          release_branch="origin/release/${version%.*}.0"
+          branches="$(git branch -r --contains "$sha" | sed 's/^[ *]*//' | grep -v '^origin/HEAD' || true)"
+          printf 'the tagged commit is contained in:\n%s\n' "$branches"
+          if ! grep -qxF 'origin/main' <<<"$branches" && ! grep -qxF "$release_branch" <<<"$branches"; then
+            echo "::error::refusing $TAG: the tag must be on main or $release_branch"
             exit 1
           fi
+          # a patch of an older line, tagged after a newer version, is not the release people should get
+          if [[ "$(git tag -l 'v[0-9]*.[0-9]*.[0-9]*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)" == "$TAG" ]]; then latest=true; else latest=false; fi
+          echo "latest=$latest" >> "$GITHUB_OUTPUT"
 
-      - name: Bump version in galaxio-registry.yaml
+      # The notes of the release are git-cliff's, from cliff.toml of the tag.
+      - name: Install git-cliff (pinned, checksum-verified)
         env:
-          VERSION: ${{ inputs.version }}
+          GIT_CLIFF_VERSION: "2.14.2"
+          GIT_CLIFF_SHA512: "26d1f7c8ea2400f2ccb0b2e7f321635f600b583bf4cd1f7afaa5e8c24068ad1088a2504e0a4d9f4333d4bb20a80329327d9462634343ee3af91e1a7fbdc6f18a"
         run: |
-          awk -v v="${VERSION}" '
-            /^version:/ { print "version: " v; next }
-            { print }
-          ' galaxio-registry.yaml > galaxio-registry.yaml.tmp
-          mv galaxio-registry.yaml.tmp galaxio-registry.yaml
+          set -euo pipefail
+          asset="git-cliff-${GIT_CLIFF_VERSION}-x86_64-unknown-linux-gnu.tar.gz"
+          cd "$RUNNER_TEMP"
+          curl -fsSLO "https://github.com/orhun/git-cliff/releases/download/v${GIT_CLIFF_VERSION}/${asset}"
+          echo "${GIT_CLIFF_SHA512}  ${asset}" | sha512sum -c -
+          tar -xzf "${asset}"
+          mkdir -p "$RUNNER_TEMP/bin"
+          install -m 0755 "git-cliff-${GIT_CLIFF_VERSION}/git-cliff" "$RUNNER_TEMP/bin/git-cliff"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
 
-      - name: Update CHANGELOG.md
-        uses: orhun/git-cliff-action@a9a95522b26fe6403f7bb24031f21fb573d0f5ff # v4.9.1
-        with:
-          config: cliff.toml
-          args: --tag v${{ inputs.version }}
+      - name: Generate the release notes
         env:
-          OUTPUT: CHANGELOG.md
-
-      - name: Generate release notes
-        id: notes
-        uses: orhun/git-cliff-action@a9a95522b26fe6403f7bb24031f21fb573d0f5ff # v4.9.1
-        with:
-          config: cliff.toml
-          args: --tag v${{ inputs.version }} --unreleased --strip header
-        env:
-          OUTPUT: NOTES.md
-
-      - name: Commit version bump
-        env:
-          VERSION: ${{ inputs.version }}
+          TAG: ${{ inputs.tag || github.ref_name }}
+        # The notes are those of the tag that was pushed, from the release before it on its own line (a patch of an
+        # older line has the older release before it). `--latest` would take the newest tag by date instead, and a
+        # tag run again, or pushed behind a newer one, would get the notes of that one. --offline: the history is
+        # enough, and a call of the GitHub API would need a token and could fail the release.
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add galaxio-registry.yaml CHANGELOG.md
-          git diff --cached --exit-code && {
-            echo "No changes to commit — is the version already ${VERSION}?" >&2
-            exit 1
-          }
-          git commit -m "chore(release): bump version to v${VERSION}"
+          set -euo pipefail
+          prev="$(git describe --tags --abbrev=0 --match 'v[0-9]*.[0-9]*.[0-9]*' --exclude 'v*-*' "$TAG^" 2>/dev/null || true)"
+          range=()
+          [ -z "$prev" ] || range=("$prev..$TAG")
+          git-cliff --offline --config cliff.toml --tag "$TAG" --strip header -o "$RUNNER_TEMP/notes.md" ${range[@]+"${range[@]}"}
+          [ -s "$RUNNER_TEMP/notes.md" ] || { echo "::error::git-cliff wrote no notes for $TAG"; exit 1; }
+          [ -z "$prev" ] || printf '\n[Full diff %s…%s](https://github.com/%s/compare/%s...%s)\n' "$prev" "$TAG" "$GITHUB_REPOSITORY" "$prev" "$TAG" >> "$RUNNER_TEMP/notes.md"
 
-      - name: Create and push tag
+      - name: Create the GitHub release
         env:
-          VERSION: ${{ inputs.version }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ inputs.tag || github.ref_name }}
+          LATEST: ${{ steps.place.outputs.latest }}
         run: |
-          git tag "v${VERSION}"
-          git push origin main "v${VERSION}"
-
-      - name: Create GitHub release
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          VERSION: ${{ inputs.version }}
-        run: |
-          gh release create "v${VERSION}" \
-            --title "v${VERSION}" \
-            --notes-file NOTES.md
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md" --latest="$LATEST"
+          else
+            gh release create "$TAG" --verify-tag --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md" --latest="$LATEST"
+          fi
