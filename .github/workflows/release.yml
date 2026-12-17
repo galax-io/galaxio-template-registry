@@ -27,10 +27,12 @@ permissions:
 jobs:
   release:
     name: release
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 10
     permissions:
       contents: write
+      # git-cliff asks the API for the pull request and the login of each commit
+      pull-requests: read
     steps:
       # Checked before any ref of it is fetched: a dispatch input may hold anything.
       - name: Validate the tag name
@@ -95,16 +97,18 @@ jobs:
       - name: Generate the release notes
         env:
           TAG: ${{ inputs.tag || github.ref_name }}
+          # cliff.toml asks the API for the login and the pull request of each commit and for the first-time
+          # contributors; a call that fails fails the release, which is started again by hand.
+          GITHUB_TOKEN: ${{ github.token }}
         # The notes are those of the tag that was pushed, from the release before it on its own line (a patch of an
         # older line has the older release before it). `--latest` would take the newest tag by date instead, and a
-        # tag run again, or pushed behind a newer one, would get the notes of that one. --offline: the history is
-        # enough, and a call of the GitHub API would need a token and could fail the release.
+        # tag run again, or pushed behind a newer one, would get the notes of that one.
         run: |
           set -euo pipefail
           prev="$(git describe --tags --abbrev=0 --match 'v[0-9]*.[0-9]*.[0-9]*' --exclude 'v*-*' "$TAG^" 2>/dev/null || true)"
           range=()
           [ -z "$prev" ] || range=("$prev..$TAG")
-          git-cliff --offline --config cliff.toml --tag "$TAG" --strip header -o "$RUNNER_TEMP/notes.md" ${range[@]+"${range[@]}"}
+          git-cliff --config cliff.toml --tag "$TAG" --strip header -o "$RUNNER_TEMP/notes.md" ${range[@]+"${range[@]}"}
           [ -s "$RUNNER_TEMP/notes.md" ] || { echo "::error::git-cliff wrote no notes for $TAG"; exit 1; }
           [ -z "$prev" ] || printf '\n[Full diff %s…%s](https://github.com/%s/compare/%s...%s)\n' "$prev" "$TAG" "$GITHUB_REPOSITORY" "$prev" "$TAG" >> "$RUNNER_TEMP/notes.md"
 
