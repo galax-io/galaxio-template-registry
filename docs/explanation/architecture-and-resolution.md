@@ -52,4 +52,4 @@ This design also explains why the registry supports `local:` overrides in `galax
 ## Related guides
 
 - [How to pin, inspect, and update pack versions](../how-to/manage-pack-versions.md) — managing pack versions in practice.
-- [About versioning and releases](versioning-and-releases.md) — why the registry itself carries a version and publishes tagged releases from `main` without separate release branches.
+- [About versioning and releases](versioning-and-releases.md) — why the registry itself carries a version and publishes tagged releases.

@@ -1,6 +1,6 @@
 # About versioning and releases
 
-Why does `galaxio-registry.yaml` carry a `version` field that changes on pull requests, while tagged releases and `CHANGELOG.md` are published from `main` without separate release branches?
+Why does `galaxio-registry.yaml` carry a `version` field that changes on pull requests, and what a tagged release adds to a manifest that is already live on `main`?
 
 ## Live trunk vs. tagged releases
 
@@ -9,7 +9,7 @@ Unlike a library or CLI binary whose users install a specific tagged release, `g
 Because `main` is live, the repository still needs two distinct mechanisms:
 
 1. **Per-change manifest versioning**: Every pull request that modifies `galaxio-registry.yaml` must update the manifest's `version` field. This gives consumers and operators a monotonic version number inside the file itself to distinguish registry states on `main`.
-2. **Immutable repository releases**: When maintainers cut a release through the release workflow, the workflow updates `version` in `galaxio-registry.yaml` and `CHANGELOG.md` from Conventional Commits on `main`, tags `vX.Y.Z`, and publishes the GitHub Release as a snapshot milestone of the registry. Once published, a tag is never moved, deleted, or reused, preserving an auditable history of registry states.
+2. **Immutable repository releases**: A maintainer releases the registry by pushing a `vX.Y.Z` tag. The release workflow accepts the tag only if it equals the manifest's `version` and sits on `main` or a `release/X.Y.0` branch, then publishes the GitHub Release with notes built from the Conventional Commits since the previous tag. The workflow changes no file and pushes no commit: `version` is moved by a pull request beforehand, and the notes live on GitHub Releases (`CHANGELOG.md` stops at 1.0.3). Once published, a tag is never moved, deleted, or reused, preserving an auditable history of registry states.
 
 ## Why PRs couple commit prefixes to bump levels
 
@@ -18,11 +18,11 @@ In many repositories, version numbers are touched only at release time. Here, pu
 - A `feat` change must advance the minor version, reflecting an additive change such as registering a new template pack.
 - A `fix` change must advance the patch version, reflecting a correction to an existing entry without expanding the catalog.
 
-Linking the commit prefix to the manifest bump serves two purposes. First, it requires contributors to state whether a manifest change is additive or corrective at review time. Second, automated changelog generation uses those same Conventional Commit prefixes to group entries into `Features`, `Fixes`, and `Maintenance` in `CHANGELOG.md` when a release is cut.
+Linking the commit prefix to the manifest bump serves two purposes. First, it requires contributors to state whether a manifest change is additive or corrective at review time. Second, the release notes are grouped by those same Conventional Commit prefixes (`Features`, `Fixes`, `Documentation`, `Maintenance` and so on).
 
-## Why separate release branches are not used
+## Why release branches do not reach CLI users
 
-Because `galaxio-cli` fetches `galaxio-registry.yaml` from `main` rather than from a release tag, maintaining parallel release branches would create versions that default CLI users never read. Keeping a single linear history on `main` and publishing immutable `vX.Y.Z` tags directly from `main` ensures that `galaxio-registry.yaml`, `CHANGELOG.md`, the Git tag, and the GitHub Release stay synchronized through one path.
+Because `galaxio-cli` fetches `galaxio-registry.yaml` from `main` by default rather than from a release tag, a manifest that exists only on a release branch is one that default CLI users never read. A `release/X.Y.0` branch records a release line; changes meant for users go to `main`. The tag check against the manifest's `version` keeps `galaxio-registry.yaml`, the Git tag, and the GitHub Release in agreement.
 
 ## Related guides and reference
 

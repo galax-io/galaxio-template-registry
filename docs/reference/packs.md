@@ -17,7 +17,7 @@ Catalog of template packs declared in [`galaxio-registry.yaml`](../../galaxio-re
 
 ### Upstream templates in `galax-io/templates-gatling`
 
-Templates are owned and versioned in `galax-io/templates-gatling` (`galaxio-pack.yaml`), not in this repository. At the time of writing (`galaxio-pack.yaml` version `0.16.6`), the upstream pack defines:
+Templates are owned and versioned in `galax-io/templates-gatling` (`galaxio-pack.yaml`), not in this repository. At the time of writing (`galaxio-pack.yaml` version `0.16.8`), the upstream pack defines:
 
 | Template reference | Path | Description |
 | --- | --- | --- |
