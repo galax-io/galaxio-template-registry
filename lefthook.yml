@@ -14,3 +14,9 @@ pre-commit:
     - name: shellcheck
       glob: ".github/scripts/*.sh"
       run: shellcheck {staged_files}
+
+# the subject is a Conventional Commit
+commit-msg:
+  jobs:
+    - name: conventional-commit
+      run: bash scripts/check-commit-msg.sh {1}
