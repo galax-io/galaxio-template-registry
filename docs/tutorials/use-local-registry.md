@@ -39,15 +39,15 @@ The CLI reads `./my-registry/galaxio-registry.yaml`, fetches `galaxio-pack.yaml`
 
 ```text
 Pack: gatling
-Pack version: 0.16.6
+Pack version: 0.16.8
 Source: github:galax-io/templates-gatling
 Template       Version  Description
-scala-sbt      0.4.1    Gatling Scala project with sbt
-java-maven     0.4.0    Gatling Java project with Maven
-kotlin-maven   0.4.0    Gatling Kotlin project with Maven
-scala-gradle   0.4.1    Gatling Scala project with Gradle
-java-gradle    0.4.0    Gatling Java project with Gradle
-kotlin-gradle  0.4.0    Gatling Kotlin project with Gradle
+scala-sbt      0.4.3    Gatling Scala project with sbt
+java-maven     0.4.2    Gatling Java project with Maven
+kotlin-maven   0.4.2    Gatling Kotlin project with Maven
+scala-gradle   0.4.3    Gatling Scala project with Gradle
+java-gradle    0.4.2    Gatling Java project with Gradle
+kotlin-gradle  0.4.2    Gatling Kotlin project with Gradle
 ```
 
 ## 3. Scaffold a project from the local registry
