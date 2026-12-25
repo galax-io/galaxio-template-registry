@@ -25,11 +25,13 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Setup Go
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version: "1.24.x"
+          go-version: "1.27.x"
           cache: false
 
       - name: Install shellcheck
@@ -40,6 +42,9 @@ jobs:
       - name: Install actionlint
         run: go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.8
 
+      - name: Install yq
+        run: go install github.com/mikefarah/yq/v4@v4.54.1
+
       - name: Run shellcheck
         run: shellcheck .github/scripts/*.sh
 
@@ -49,8 +54,11 @@ jobs:
 
       - name: Validate YAML syntax
         run: |
-          find . -not -path './.git/*' \( -name '*.yaml' -o -name '*.yml' \) \
-            -exec python3 -c "import sys, yaml; yaml.safe_load(open(sys.argv[1]))" {} \;
+          set -euo pipefail
+          yq_bin="$(go env GOPATH)/bin/yq"
+          while IFS= read -r -d '' f; do
+            "$yq_bin" eval '.' "$f" > /dev/null
+          done < <(find . -not -path './.git/*' \( -name '*.yaml' -o -name '*.yml' \) -print0)
           echo "All YAML files are valid."
 
   versioning:
@@ -61,6 +69,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Test registry version bump checker
         run: bash .github/scripts/check-registry-version-bump_test.sh
@@ -76,6 +85,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Setup Go
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
