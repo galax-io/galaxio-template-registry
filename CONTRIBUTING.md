@@ -30,6 +30,9 @@ find . -not -path './.git/*' \( -name '*.yaml' -o -name '*.yml' \) \
 bash .github/scripts/check-registry-version-bump_test.sh
 SKIP_FETCH=1 BASE=main bash .github/scripts/check-registry-version-bump.sh
 
+# Run the shell suites of the scripts and hooks
+rc=0; for t in scripts/*_test.sh .githooks/*_test.sh; do bash "$t" || rc=1; done; [ "$rc" = 0 ]
+
 # Verify Spec Kit files match .specify/speckit-kit.sha256
 bash scripts/check-speckit.sh
 ```

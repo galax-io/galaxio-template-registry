@@ -10,18 +10,6 @@ Maintainer of the default template registry for `galaxio-cli`: a versioned manif
 
 YAML manifest (`galaxio-registry.yaml`), bash scripts under `.github/scripts/` checked with shellcheck and actionlint, GitHub Actions (`ci`, `release`); release notes by git-cliff (`cliff.toml`). No build, no runtime.
 
-## Commands
-
-```bash
-# hooks         scripts/install-hooks.sh once per clone (brew install lefthook shfmt shellcheck); the hook runs lefthook.yml, CI checks the same
-# test          bash .github/scripts/check-registry-version-bump_test.sh
-# release-check shellcheck .github/scripts/*.sh
-# check         bash .github/scripts/check-registry-version-bump.sh      # needs the base ref, as in CI
-# resolve       bash .github/scripts/check-registry-resolution.sh        # installs nothing; CI runs it with galaxio-cli
-```
-
-A change is done when the tests above pass and the jobs of `lefthook.yml`, the formatters and linters, find nothing; run them by hand where the hook does not run. The `# release-check` lines are what the release checks besides: run one when the change touches what it checks.
-
 ## Structure
 
 `galaxio-registry.yaml` -> the manifest (packs and their sources, own semantic `version`); `.github/scripts/` -> version-bump checker with its test, resolution check; `.github/workflows/ci.yml` -> lint, versioning, integration resolution check; `.github/workflows/release.yml` -> manual release; `CHANGELOG.md`, `cliff.toml` -> release notes.
@@ -32,13 +20,13 @@ The manifest maps a pack name to a GitHub repository (`source: github:owner/repo
 
 ## Test Model
 
-The test rules are the constitution's Principle VIII; this is how each layer runs. A manifest change is checked by the resolution job, not by reading it.
+The test rules are the constitution's Principle VIII; this is what each layer covers. A manifest change is checked by the resolution job, not by reading it.
 
-| Layer | What it covers | Run |
-|---|---|---|
-| unit | the version-bump rule, with fixtures | `bash .github/scripts/check-registry-version-bump_test.sh` |
-| integration | every pack of the manifest resolved end to end with a real `galaxio-cli` and GitHub; needs `yq`, `curl` and network | `bash .github/scripts/check-registry-resolution.sh` |
-| shell | the git hook and the kit and rules checks | `bash <suite>_test.sh` under `.githooks/`, `scripts/` |
+| Layer | What it covers |
+|---|---|
+| unit | the version-bump rule, with fixtures |
+| integration | every pack of the manifest resolved end to end with a real `galaxio-cli` and GitHub; needs `yq`, `curl` and network |
+| shell | the git hook and the kit and rules checks |
 
 ## Boundaries
 
