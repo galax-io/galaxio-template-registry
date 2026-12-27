@@ -38,7 +38,7 @@ Located at the repository root (`galaxio-registry.yaml`).
 ```yaml
 apiVersion: galaxio.io/v1
 kind: TemplateRegistry
-version: 1.1.0
+version: 1.2.0
 packs:
   - name: gatling
     source: github:galax-io/templates-gatling
