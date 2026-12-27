@@ -1,3 +1,30 @@
 image: buildpack-deps:bookworm-scm
+install: |
+  set -e
+  # What the hooks of .githooks/ run, of the versions CI runs where it names one.
+  fetch() { curl -fsSL -o "$TMPDIR/$1" "$2" && echo "$3  $TMPDIR/$1" | sha256sum -c -; }
+  case "$(uname -m)" in
+    x86_64)
+      goarch=amd64 hookarch=x86_64
+      lefthook=bea48e8c288466c8cd8a4dfbda120ccbab011c69d1b567f799f9f439f1df62f8
+      shfmt=76e77641faa025814b77f153b29796b8e6fa2fca03e0c76a691608b86c7ea7bf
+      shellcheck=b7af85e41cc99489dcc21d66c6d5f3685138f06d34651e6d34b42ec6d54fe6f6
+      ;;
+    aarch64)
+      goarch=arm64 hookarch=arm64
+      lefthook=d36fc356dc23507eff3f414906fa14a6a2c4a5a869ca2db971fcdf6d40150a20
+      shfmt=5f2db09dae91fca848f7adbdd014632e921a383863a2ad7e0450ad3aba0c6489
+      shellcheck=68a8133197a50beb8803f8d42f9908d1af1c5540d4bb05fdfca8c1fa47decefc
+      ;;
+    *) echo "no tools for $(uname -m)" >&2; exit 1 ;;
+  esac
+  mkdir -p "$HOME/.local/bin"
+  fetch lefthook "https://github.com/evilmartians/lefthook/releases/download/v2.3.3/lefthook_2.3.3_Linux_$hookarch.gz" "$lefthook"
+  fetch shfmt "https://github.com/mvdan/sh/releases/download/v3.14.1/shfmt_v3.14.1_linux_$goarch" "$shfmt"
+  fetch shellcheck "https://github.com/koalaman/shellcheck/releases/download/v0.11.0/shellcheck-v0.11.0.linux.$(uname -m).tar.gz" "$shellcheck"
+  gunzip <"$TMPDIR/lefthook" >"$HOME/.local/bin/lefthook"
+  cp "$TMPDIR/shfmt" "$HOME/.local/bin/shfmt"
+  tar -xzf "$TMPDIR/shellcheck" -C "$HOME/.local/bin" --strip-components=1 shellcheck-v0.11.0/shellcheck
+  chmod 0755 "$HOME/.local/bin/lefthook" "$HOME/.local/bin/shfmt"
 verification:
   test: rc=0; for t in scripts/*_test.sh .githooks/*_test.sh .github/scripts/*_test.sh; do bash "$t" || rc=1; done; [ "$rc" = 0 ]
